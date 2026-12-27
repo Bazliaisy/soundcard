@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Soundpad">
+<meta name="format-detection" content="telephone=no">
+<title>Soundpad</title>
+<style>
+:root{
+  --bg:#0f1115; --surface:#181b22; --surface-2:#222631; --line:#2e3340;
+  --text:#f2f4f8; --muted:#8c93a3; --accent:#7c6cff; --danger:#ff5468;
+  --pad-top:#262b36; --pad-bot:#1c2029; --pad-edge:#0a0b0e;
+}
+[data-theme="light"]{
+  --bg:#eef0f5; --surface:#ffffff; --surface-2:#e5e8ef; --line:#d5d9e3;
+  --text:#171a21; --muted:#646b7b; --accent:#5b49e8; --danger:#d92d48;
+  --pad-top:#ffffff; --pad-bot:#f3f4f8; --pad-edge:#bfc4d2;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  touch-action:manipulation;
+}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}
+input[type=text],input[type=search]{-webkit-user-select:text;user-select:text;font-size:16px}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+[hidden]{display:none!important}
+
+#app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+header{padding:calc(8px + env(safe-area-inset-top)) 12px 0;display:flex;flex-direction:column;gap:8px}
+.topline{display:flex;align-items:center;gap:8px;min-height:40px}
+.topline h1{font-size:19px;letter-spacing:-.02em;flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.icon-btn:active{transform:scale(.92)}
+#search{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 12px;color:var(--text)}
+
+.sliders{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:2px 12px}
+.slider-row{display:grid;grid-template-columns:52px 1fr 48px;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.slider-row output,.slider-row button{text-align:right;color:var(--text);font-variant-numeric:tabular-nums;font-size:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--surface-2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--surface-2)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:0}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px}
+.seg button{height:32px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sec-btn{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:700;text-align:left}
+.sec-btn span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sec-btn small,.menu-item small{font-size:12px;font-weight:600;color:var(--muted)}
+.sec-btn:active{transform:scale(.98)}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu-row{display:flex;gap:8px}
+.menu-item{flex:1;min-width:0;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-radius:12px;background:var(--surface-2);font-weight:650;text-align:left}
+.menu-item span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.menu-item[aria-current=true]{background:var(--accent);color:#fff}
+.menu-item[aria-current=true] small{color:#fff}
+.menu-row .icon-btn{width:50px;height:50px;background:var(--surface-2)}
+
+main{flex:1;min-height:0;container-type:size;position:relative}
+#scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px}
+#grid{--rows:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  grid-auto-rows:84px;
+  grid-auto-rows:max(72px,calc((100cqh - 24px - (var(--rows) - 1) * 10px) / var(--rows)))}
+#empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px;line-height:1.6}
+
+.pad{--c:#7c6cff;position:relative;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--pad-top),var(--pad-bot));
+  border:1px solid var(--line);
+  box-shadow:0 5px 0 var(--pad-edge),0 8px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  padding:10px 10px 14px;text-align:left;
+  transition:transform .07s,box-shadow .12s,border-color .12s}
+.pad::before{content:"";width:26px;height:5px;border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.pad.pressed{transform:translateY(3px) scale(.955);
+  border-color:var(--c);
+  box-shadow:0 1px 0 var(--pad-edge),0 0 22px var(--c),inset 0 0 24px var(--c)}
+.pad.playing{border-color:var(--c);box-shadow:0 5px 0 var(--pad-edge),0 0 16px var(--c),inset 0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.pad.playing.pressed{box-shadow:0 1px 0 var(--pad-edge),0 0 24px var(--c),inset 0 0 26px var(--c)}
+.pad-name{font-size:13px;font-weight:650;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;width:100%}
+.bar{position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);transform-origin:left;transform:scaleX(0)}
+.badge{position:absolute;top:7px;right:8px;font-size:11px;font-weight:700;color:var(--muted);display:flex;gap:4px;align-items:center}
+.badge svg{width:13px;height:13px}
+.handle{display:none;position:absolute;top:0;right:0;width:40px;height:40px;place-items:center;color:var(--muted);touch-action:none;cursor:grab}
+.handle svg{pointer-events:none}
+.editing .pad{border:2px dashed var(--c)}
+.editing .handle{display:grid}
+.editing .badge{display:none}
+.pad.dragging{opacity:.55;transform:scale(1.05)}
+.hold-lock .pad{touch-action:none}
+#editHint{font-size:12px;text-align:center;color:var(--muted)}
+
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+nav button{height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+nav button:active{transform:scale(.93);background:var(--surface-2)}
+#stopAll{color:var(--danger)}
+#addBtn{background:var(--accent);color:#fff}
+#editBtn[aria-pressed=true]{background:var(--surface-2);color:var(--accent)}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
+.sheet h2{font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.field input[type=text],.field select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);padding:0 12px;font-size:16px;width:100%}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.swatches button{aspect-ratio:1;border-radius:50%;background:var(--c)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c)}
+.switch{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;min-height:36px;gap:12px}
+.switch small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.switch input{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);position:relative;flex:none}
+.switch input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:21px}
+canvas{width:100%;height:56px;background:var(--surface-2);border-radius:10px}
+.row{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;border-radius:12px;background:var(--surface-2);font-weight:650;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{color:var(--danger)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:20;width:max-content;max-width:90%;text-align:center;pointer-events:none}
+@media (max-height:620px){header{gap:5px}.slider-row input[type=range]{height:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+</svg>
+
+<div id="app">
+  <header>
+    <div class="topline">
+      <h1 id="title">Soundpad</h1>
+      <input type="search" id="search" placeholder="Search sounds" aria-label="Search sounds" hidden>
+      <button class="icon-btn" id="searchBtn" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme"><svg><use id="themeIcon" href="#i-sun"/></svg></button>
+    </div>
+    <div class="sliders">
+      <label class="slider-row">Volume<input type="range" id="masterVol" min="0" max="100"><output id="volOut"></output></label>
+      <div class="slider-row"><span>Speed</span><input type="range" id="speed" min="0.5" max="2" step="0.05" aria-label="Speed and pitch"><button id="speedReset" aria-label="Reset speed to 1x"></button></div>
+      <label class="slider-row">Echo<input type="range" id="echo" min="0" max="100" step="5"><output id="echoOut"></output></label>
+    </div>
+    <div class="seg" id="modes" role="group" aria-label="Play mode">
+      <button data-mode="spam">Spam</button><button data-mode="restart">Restart</button><button data-mode="toggle">Toggle</button><button data-mode="hold">Hold</button>
+    </div>
+    <button class="sec-btn" id="secBtn" aria-haspopup="dialog">
+      <svg><use href="#i-menu"/></svg><span id="secLabel"></span><small id="secCount"></small><svg><use href="#i-chevron"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <div id="scroll">
+      <div id="editHint" hidden>Tap a pad to edit it. Drag the dotted handle to reorder.</div>
+      <div id="grid"></div>
+      <div id="empty">Loading sounds...</div>
+    </div>
+  </main>
+
+  <nav>
+    <button id="stopAll"><svg><use href="#i-stop"/></svg>Stop All</button>
+    <button id="addBtn"><svg><use href="#i-plus"/></svg>Add Sound</button>
+    <button id="editBtn" aria-pressed="false"><svg><use href="#i-edit"/></svg>Edit</button>
+    <button id="settingsBtn"><svg><use href="#i-sliders"/></svg>Audio</button>
+  </nav>
+</div>
+
+<input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>
+<input type="file" id="importInput" accept="application/json,.json" hidden>
+
+<div class="overlay" id="editOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Edit pad">
+    <h2>Edit Pad <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></h2>
+    <label class="field">Name<input type="text" id="eName" maxlength="40"></label>
+    <label class="field">Category<select id="eCat"></select></label>
+    <div class="field">Pad color<div class="swatches" id="swatches"></div></div>
+    <label class="field"><span id="eVolLabel"></span><input type="range" id="eVol" min="0" max="150"></label>
+    <label class="switch"><span>Loop<small>Repeat until stopped</small></span><input type="checkbox" id="eLoop"></label>
+    <div class="field">
+      <span id="trimLabel"></span>
+      <canvas id="wave" width="600" height="80"></canvas>
+      <label>Start<input type="range" id="eStart" min="0" step="0.01"></label>
+      <label>End<input type="range" id="eEnd" min="0" step="0.01"></label>
+    </div>
+    <div class="row">
+      <button class="btn" id="ePreview"><svg><use href="#i-play"/></svg><span>Preview</span></button>
+      <button class="btn danger" id="eDelete"><svg><use href="#i-trash"/></svg>Delete</button>
+    </div>
+    <button class="btn primary" id="eSave" style="flex:none">Save</button>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Audio settings">
+    <h2>Audio Settings <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></h2>
+    <label class="switch"><span>Haptic feedback<small id="hapticNote">Short vibration on each tap</small></span><input type="checkbox" id="sHaptics"></label>
+    <label class="switch"><span>Limiter<small>Reduces distortion when many sounds overlap. Adds a few ms of delay.</small></span><input type="checkbox" id="sLimiter"></label>
+    <label class="switch"><span>5 rows per screen<small>Smaller pads, 3 x 5 layout</small></span><input type="checkbox" id="sRows"></label>
+    <div class="field">Backup
+      <div class="row">
+        <button class="btn" id="exportBtn"><svg><use href="#i-down"/></svg>Export</button>
+        <button class="btn" id="shareBtn" hidden>Share file</button>
+      </div>
+      <div class="row">
+        <button class="btn" data-import="add"><svg><use href="#i-up"/></svg>Import and add</button>
+        <button class="btn" data-import="replace">Import and replace</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="demoBtn">Add demo sounds</button>
+      <button class="btn danger" id="wipeBtn">Delete all pads</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="menuOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Sections">
+    <h2>Sections <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></h2>
+    <div class="menu" id="menuList"></div>
+    <button class="btn primary" id="addSection" style="flex:none"><svg><use href="#i-plus"/></svg>New Section</button>
+  </div>
+</div>
+
+<div class="overlay" id="sectionOverlay" hidden>
+  <form class="sheet" id="sectionForm" role="dialog" aria-modal="true" aria-labelledby="secTitle">
+    <h2><span id="secTitle"></span><button type="button" class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></h2>
+    <label class="field">Section name<input type="text" id="secName" maxlength="20" placeholder="e.g. Gaming" autocomplete="off"></label>
+    <div class="row">
+      <button type="button" class="btn danger" id="secDelete"><svg><use href="#i-trash"/></svg>Delete section</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const COLORS = ['#ff5468','#ff8a3d','#f5c542','#3ecf8e','#22c7d6','#4d8dff','#8b6cff','#f25fc4'];
+const DEFAULT_CATS = [{id:'meme',name:'Meme'},{id:'sfx',name:'SFX'},{id:'music',name:'Music'}];
+const MODES = ['spam','restart','toggle','hold'];
+const MAX_VOICES = 48;
+const defaults = {theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark',volume:80,speed:1,echo:0,mode:'spam',tab:'all',haptics:true,limiter:false,rows:4,seeded:false,categories:DEFAULT_CATS};
+
+let settings = {...defaults, categories:DEFAULT_CATS.map(c => ({...c}))};
+let pads = [];                 // pad metadata, sorted by .order
+const raw = new Map();         // id -> {data:ArrayBuffer, mime}
+const buffers = new Map();     // id -> AudioBuffer
+const voices = new Set();
+const holds = new Map();       // pointer id -> {voice, el}
+let editing = false, draft = null, previewVoice = null, query = '';
+
+const clamp = (n,a,b,d) => Number.isFinite(+n) ? Math.min(b,Math.max(a,+n)) : d;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+/* ---------- IndexedDB ---------- */
+let db = null;
+function openDB(){
+  return new Promise((res,rej) => {
+    const r = indexedDB.open('soundpad',1);
+    r.onupgradeneeded = () => {
+      r.result.createObjectStore('pads',{keyPath:'id'});
+      r.result.createObjectStore('sounds',{keyPath:'id'});
+      r.result.createObjectStore('meta');
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('blocked'));
+  });
+}
+// Runs fn inside one transaction, so multi-record changes are all-or-nothing.
+function tx(stores, mode, fn){
+  if(!db) return Promise.resolve();
+  return new Promise((res,rej) => {
+    const t = db.transaction(stores,mode);
+    let out;
+    t.oncomplete = () => res(out && out.result);
+    t.onerror = t.onabort = () => rej(t.error);
+    out = fn(n => t.objectStore(n));
+  });
+}
+const getAll = store => tx([store],'readonly',s => s(store).getAll()).then(r => r || []);
+const saveFailed = e => { console.error(e); toast('Could not save. Device storage may be full.'); };
+const savePad = p => tx(['pads'],'readwrite',s => { s('pads').put(p); }).catch(saveFailed);
+let settingsTimer;
+function saveSettings(now){
+  clearTimeout(settingsTimer);
+  const go = () => tx(['meta'],'readwrite',s => { s('meta').put(settings,'settings'); }).catch(saveFailed);
+  if(now) go(); else settingsTimer = setTimeout(go,250);
+}
+const hasCat = id => settings.categories.some(c => c.id===id);
+function cleanCats(list){
+  const seen = new Set(['all']);
+  const out = (Array.isArray(list)?list:[]).filter(c => c && /^[\w-]{1,40}$/.test(c.id) && !seen.has(c.id) && seen.add(c.id))
+    .map(c => ({id:c.id, name:String(c.name||'Section').slice(0,20)}));
+  return out.length ? out : DEFAULT_CATS.map(c => ({...c}));
+}
+function cleanSettings(s={}){
+  const categories = cleanCats(s.categories);
+  return {
+    categories,
+    theme: s.theme==='light'?'light':s.theme==='dark'?'dark':defaults.theme,
+    volume: clamp(s.volume,0,100,80), speed: clamp(s.speed,.5,2,1), echo: clamp(s.echo,0,100,0),
+    mode: MODES.includes(s.mode)?s.mode:'spam',
+    tab: categories.some(c => c.id===s.tab)?s.tab:'all',
+    haptics: s.haptics!==false, limiter: !!s.limiter, rows: s.rows===5?5:4, seeded: !!s.seeded
+  };
+}
+function cleanPad(p, order){
+  return {
+    id: uid(), name: String(p.name||'Untitled').slice(0,40),
+    category: hasCat(p.category)?p.category:settings.categories[0].id,
+    color: /^#[0-9a-f]{6}$/i.test(p.color)?p.color:COLORS[order%COLORS.length],
+    volume: clamp(p.volume,0,1.5,1), loop: !!p.loop,
+    trimStart: clamp(p.trimStart,0,1e5,0),
+    trimEnd: p.trimEnd==null?null:clamp(p.trimEnd,0,1e5,null),
+    order
+  };
+}
+
+/* ---------- Audio engine ---------- */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ctx, master, limiter, echo;
+function initAudio(){
+  if(!AC) return toast('This browser does not support Web Audio.');
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+  ctx = new AC({latencyHint:'interactive'});
+  master = ctx.createGain();
+  limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -6; limiter.knee.value = 4; limiter.ratio.value = 16;
+  limiter.attack.value = .002; limiter.release.value = .15;
+  buildEcho();
+  routeMaster();
+}
+// Shared echo: send -> delay -> master, with a filtered feedback loop for the repeats.
+function buildEcho(){
+  if(!ctx) return;
+  if(echo) Object.values(echo).forEach(n => n.disconnect());   // cuts any ringing tail
+  echo = {send:ctx.createGain(), delay:ctx.createDelay(1), tone:ctx.createBiquadFilter(), feedback:ctx.createGain()};
+  echo.delay.delayTime.value = .25;
+  echo.tone.type = 'lowpass'; echo.tone.frequency.value = 3500;
+  echo.send.connect(echo.delay); echo.delay.connect(master);
+  echo.delay.connect(echo.tone); echo.tone.connect(echo.feedback); echo.feedback.connect(echo.delay);
+  applyEcho();
+}
+function applyEcho(){
+  if(!echo) return;
+  const e = settings.echo/100;
+  echo.send.gain.value = e*.8;
+  echo.feedback.gain.value = .25 + e*.4;   // always below 1, so repeats die out
+}
+function routeMaster(){
+  if(!ctx) return;
+  master.disconnect(); limiter.disconnect();
+  if(settings.limiter){ master.connect(limiter); limiter.connect(ctx.destination); }
+  else master.connect(ctx.destination);
+  master.gain.value = (settings.volume/100) ** 2;
+  applyEcho();
+}
+// Mobile browsers keep audio suspended until a user gesture.
+function unlock(){ if(ctx && ctx.state!=='running') ctx.resume().catch(()=>{}); }
+['pointerdown','pointerup','touchend','keydown','click'].forEach(e => addEventListener(e,unlock,{capture:true,passive:true}));
+
+const decode = data => new Promise((res,rej) => {
+  if(!ctx) return rej(new Error('no audio'));
+  const p = ctx.decodeAudioData(data.slice(0),res,rej);
+  if(p && p.catch) p.catch(()=>{});
+});
+
+function bounds(pad, buf){
+  const start = clamp(pad.trimStart,0,Math.max(0,buf.duration-.02),0);
+  const end = pad.trimEnd==null ? buf.duration : clamp(pad.trimEnd,start+.02,buf.duration,buf.duration);
+  return [start,end];
+}
+function play(pad){
+  const buf = buffers.get(pad.id);
+  if(!ctx || !buf){ toast('This sound cannot be played on this browser.'); return null; }
+  if(voices.size>=MAX_VOICES) stopVoice(voices.values().next().value);
+  const [start,end] = bounds(pad,buf);
+  const src = ctx.createBufferSource(), gain = ctx.createGain();
+  src.buffer = buf;
+  src.playbackRate.value = settings.speed;
+  gain.gain.value = pad.volume;
+  src.connect(gain); gain.connect(master); gain.connect(echo.send);
+  const v = {id:pad.id,src,gain,len:end-start,pos:0,t:ctx.currentTime,rate:settings.speed,loop:pad.loop};
+  src.onended = () => { voices.delete(v); src.disconnect(); gain.disconnect(); paint(); };
+  if(pad.loop){ src.loop = true; src.loopStart = start; src.loopEnd = end; src.start(0,start); }
+  else src.start(0,start,end-start);
+  voices.add(v);
+  paint(); tick();
+  return v;
+}
+function stopVoice(v){
+  if(!v || !voices.delete(v)) return;
+  const t = ctx.currentTime;
+  v.gain.gain.setValueAtTime(v.gain.gain.value,t);
+  v.gain.gain.linearRampToValueAtTime(0,t+.015);   // tiny fade avoids clicks
+  try{ v.src.stop(t+.02); }catch(e){}
+  paint();
+}
+const voicesOf = id => [...voices].filter(v => v.id===id);
+const stopPad = id => voicesOf(id).forEach(stopVoice);
+function stopAll(){ [...voices].forEach(stopVoice); holds.forEach(h => h.el.classList.remove('pressed')); holds.clear(); buildEcho(); }
+
+function setSpeed(value){
+  if(ctx) voices.forEach(v => {
+    v.pos += (ctx.currentTime-v.t)*v.rate; v.t = ctx.currentTime; v.rate = value;
+    v.src.playbackRate.value = value;
+  });
+  settings.speed = value;
+  renderControls(); saveSettings();
+}
+
+/* ---------- Progress drawing ---------- */
+let raf = 0;
+const padEls = new Map();
+function paint(){
+  const latest = new Map(), count = new Map();
+  voices.forEach(v => { latest.set(v.id,v); count.set(v.id,(count.get(v.id)||0)+1); });
+  padEls.forEach((el,id) => {
+    const v = latest.get(id), n = count.get(id)||0;
+    let k = 0;
+    if(v){ const p = (v.pos+(ctx.currentTime-v.t)*v.rate)/v.len; k = v.loop ? p%1 : Math.min(p,1); }
+    el.classList.toggle('playing',!!v);
+    el.querySelector('.bar i').style.transform = `scaleX(${k})`;
+    el.querySelector('.count').textContent = n>1 ? 'x'+n : '';
+  });
+}
+function tick(){
+  if(raf) return;
+  const step = () => { paint(); raf = voices.size ? requestAnimationFrame(step) : 0; };
+  raf = requestAnimationFrame(step);
+}
+
+/* ---------- Rendering ---------- */
+const icon = (name) => `<svg><use href="#i-${name}"/></svg>`;
+function render(){
+  const grid = $('#grid');
+  const list = pads.filter(p => (settings.tab==='all'||p.category===settings.tab) && p.name.toLowerCase().includes(query));
+  padEls.clear(); grid.textContent = '';
+  list.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'pad'; el.dataset.id = p.id; el.tabIndex = 0; el.setAttribute('role','button');
+    el.setAttribute('aria-label',p.name);
+    el.style.setProperty('--c',p.color);
+    el.innerHTML = `<span class="badge">${p.loop?icon('loop'):''}<span class="count"></span></span><span class="handle">${icon('grip')}</span><span class="pad-name"></span><span class="bar"><i></i></span>`;
+    el.querySelector('.pad-name').textContent = p.name;
+    grid.appendChild(el); padEls.set(p.id,el);
+  });
+  $('#empty').hidden = list.length>0;
+  $('#empty').textContent = pads.length ? (query ? 'No sounds match your search.' : 'This section is empty. Tap Add Sound to upload here.') : 'No sounds yet. Tap Add Sound to upload audio files.';
+  paint(); renderTabs(); updateLock();
+}
+function updateLock(){
+  const s = $('#scroll');
+  $('#grid').classList.toggle('hold-lock', settings.mode==='hold' && !editing && s.scrollHeight<=s.clientHeight+1);
+}
+function renderControls(){
+  document.documentElement.dataset.theme = settings.theme;
+  $('meta[name=theme-color]').content = settings.theme==='light'?'#eef0f5':'#0f1115';
+  $('#themeIcon').setAttribute('href', settings.theme==='light'?'#i-moon':'#i-sun');
+  $('#masterVol').value = settings.volume; $('#volOut').textContent = settings.volume+'%';
+  $('#speed').value = settings.speed; $('#speedReset').textContent = settings.speed.toFixed(2)+'x';
+  $('#echo').value = settings.echo; $('#echoOut').textContent = settings.echo ? settings.echo+'%' : 'Off';
+  $$('#modes button').forEach(b => b.setAttribute('aria-pressed',b.dataset.mode===settings.mode));
+  renderTabs();
+  $('#grid').style.setProperty('--rows',settings.rows);
+  $('#sHaptics').checked = settings.haptics;
+  $('#sLimiter').checked = settings.limiter;
+  $('#sRows').checked = settings.rows===5;
+}
+function renderTabs(){
+  const list = [{id:'all',name:'All'},...settings.categories];
+  const count = id => id==='all' ? pads.length : pads.filter(p => p.category===id).length;
+  $('#secLabel').textContent = list.find(c => c.id===settings.tab)?.name || 'All';
+  $('#secCount').textContent = count(settings.tab);
+  $('#menuList').replaceChildren(...list.map(c => {
+    const row = document.createElement('div'); row.className = 'menu-row';
+    const b = document.createElement('button'); b.className = 'menu-item'; b.dataset.tab = c.id;
+    b.setAttribute('aria-current',c.id===settings.tab);
+    const name = document.createElement('span'), n = document.createElement('small');
+    name.textContent = c.name; n.textContent = count(c.id);
+    b.append(name,n); row.appendChild(b);
+    if(c.id!=='all'){
+      const e = document.createElement('button'); e.className = 'icon-btn'; e.dataset.edit = c.id;
+      e.setAttribute('aria-label',`Edit section ${c.name}`); e.innerHTML = icon('edit');
+      row.appendChild(e);
+    }
+    return row;
+  }));
+}
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true,2800);
+}
+
+/* ---------- Pad interaction ---------- */
+const padOf = id => pads.find(p => p.id===id);
+const buzz = () => { if(settings.haptics && navigator.vibrate) try{ navigator.vibrate(25); }catch(e){} };
+
+function press(el, key){
+  const pad = padOf(el.dataset.id); if(!pad) return;
+  unlock(); buzz();
+  el.classList.add('pressed');
+  let voice = null;
+  const active = voicesOf(pad.id).length>0;
+  if(settings.mode==='toggle'){ if(active) stopPad(pad.id); else voice = play(pad); }
+  else if(settings.mode==='restart'){ stopPad(pad.id); voice = play(pad); }
+  else if(settings.mode==='spam' && pad.loop && active) stopPad(pad.id);  // avoid stacking endless loops
+  else voice = play(pad);
+  holds.set(key,{voice,el,hold:settings.mode==='hold'});
+}
+function release(key, cancelled){
+  const h = holds.get(key); if(!h) return;
+  holds.delete(key);
+  h.el.classList.remove('pressed');
+  // A cancelled pointer means the finger started scrolling, so undo that sound.
+  if(h.hold || cancelled) stopVoice(h.voice);
+}
+const grid = $('#grid');
+grid.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.pad'); if(!el || e.button>0) return;
+  if(editing){ if(e.target.closest('.handle')) startDrag(e,el); return; }
+  press(el,e.pointerId);
+});
+addEventListener('pointerup', e => release(e.pointerId,false));
+addEventListener('pointercancel', e => release(e.pointerId,true));
+grid.addEventListener('click', e => {
+  const el = e.target.closest('.pad');
+  if(el && editing && !e.target.closest('.handle')) openEditor(el.dataset.id);
+});
+grid.addEventListener('keydown', e => {
+  const el = e.target.closest('.pad');
+  if(!el || e.repeat || (e.key!==' ' && e.key!=='Enter')) return;
+  e.preventDefault();
+  if(editing) openEditor(el.dataset.id); else press(el,'key'+e.key);
+});
+addEventListener('keyup', e => release('key'+e.key,false));
+const releaseAll = () => [...holds.keys()].forEach(k => release(k,false));
+addEventListener('blur',releaseAll);
+document.addEventListener('visibilitychange',() => { if(document.hidden) releaseAll(); });
+['contextmenu','selectstart','dragstart'].forEach(t => document.addEventListener(t,e => { if(!e.target.closest('input')) e.preventDefault(); }));
+document.addEventListener('dblclick',e => e.preventDefault(),{passive:false});
+
+/* ---------- Drag to reorder ---------- */
+function startDrag(e, el){
+  e.preventDefault();
+  const id = e.pointerId;
+  el.classList.add('dragging');
+  const move = ev => {
+    if(ev.pointerId!==id) return;
+    const box = $('#scroll').getBoundingClientRect();
+    if(ev.clientY<box.top+40) $('#scroll').scrollTop -= 12;
+    if(ev.clientY>box.bottom-40) $('#scroll').scrollTop += 12;
+    const over = document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.pad');
+    if(!over || over===el) return;
+    const kids = [...grid.children];
+    grid.insertBefore(el, kids.indexOf(el)<kids.indexOf(over) ? over.nextSibling : over);
+  };
+  const end = ev => {
+    if(ev.pointerId!==id) return;
+    removeEventListener('pointermove',move); removeEventListener('pointerup',end); removeEventListener('pointercancel',end);
+    el.classList.remove('dragging');
+    // Reassign only the slots used by visible pads, so filtered views reorder safely.
+    const shown = [...grid.children].map(c => padOf(c.dataset.id));
+    const slots = shown.map(p => p.order).sort((a,b) => a-b);
+    shown.forEach((p,i) => p.order = slots[i]);
+    pads.sort((a,b) => a.order-b.order);
+    tx(['pads'],'readwrite',s => shown.forEach(p => s('pads').put(p))).catch(saveFailed);
+  };
+  addEventListener('pointermove',move); addEventListener('pointerup',end); addEventListener('pointercancel',end);
+}
+
+/* ---------- Edit sheet ---------- */
+function openEditor(id){
+  const pad = padOf(id), buf = buffers.get(id);
+  draft = {...pad};
+  const dur = buf ? buf.duration : 0;
+  if(buf) [draft.trimStart,draft.trimEnd] = bounds(pad,buf);
+  $('#eCat').replaceChildren(...settings.categories.map(c => new Option(c.name,c.id)));
+  $('#eName').value = draft.name; $('#eCat').value = draft.category;
+  $('#eVol').value = Math.round(draft.volume*100); $('#eLoop').checked = draft.loop;
+  for(const [sel,val] of [['#eStart',draft.trimStart],['#eEnd',draft.trimEnd??dur]]){
+    const r = $(sel); r.max = dur; r.step = 'any'; r.value = val; r.disabled = !buf;
+  }
+  renderDraft(); $('#editOverlay').hidden = false;
+}
+function renderDraft(){
+  $('#eVolLabel').textContent = `Volume ${Math.round(draft.volume*100)}%`;
+  $('#swatches').innerHTML = COLORS.map(c => `<button type="button" style="--c:${c}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c===draft.color}"></button>`).join('');
+  const buf = buffers.get(draft.id);
+  $('#trimLabel').textContent = buf ? `Trim: ${draft.trimStart.toFixed(2)}s to ${draft.trimEnd.toFixed(2)}s` : 'Trim unavailable';
+  drawWave(buf);
+}
+function drawWave(buf){
+  const c = $('#wave'), g = c.getContext('2d');
+  g.clearRect(0,0,c.width,c.height);
+  if(!buf) return;
+  const data = buf.getChannelData(0), step = data.length/(c.width/4);
+  for(let i=0;i<c.width/4;i++){
+    let peak = 0;
+    const from = Math.floor(i*step), to = Math.floor((i+1)*step), skip = Math.max(1,Math.floor(step/200));
+    for(let j=from;j<to;j+=skip) peak = Math.max(peak,Math.abs(data[j]));
+    const t = i/(c.width/4)*buf.duration;
+    g.fillStyle = t>=draft.trimStart && t<=draft.trimEnd ? draft.color : '#777f8f66';
+    const h = Math.max(2,peak*c.height*.9);
+    g.fillRect(i*4,(c.height-h)/2,3,h);
+  }
+}
+function stopPreview(){ stopVoice(previewVoice); previewVoice = null; }
+function closeSheets(){ stopPreview(); draft = null; $('#editOverlay').hidden = true; $('#settingsOverlay').hidden = true; $('#sectionOverlay').hidden = true; $('#menuOverlay').hidden = true; }
+
+$('#eName').oninput = e => draft.name = e.target.value;
+$('#eCat').onchange = e => draft.category = e.target.value;
+$('#eVol').oninput = e => { draft.volume = e.target.value/100; $('#eVolLabel').textContent = `Volume ${e.target.value}%`; if(voices.has(previewVoice)) previewVoice.gain.gain.value = draft.volume; };
+$('#eLoop').onchange = e => { draft.loop = e.target.checked; stopPreview(); };
+$('#eStart').oninput = e => { draft.trimStart = Math.max(0,Math.min(+e.target.value,draft.trimEnd-.02)); e.target.value = draft.trimStart; stopPreview(); renderDraft(); };
+$('#eEnd').oninput = e => { draft.trimEnd = Math.max(+e.target.value,draft.trimStart+.02); e.target.value = draft.trimEnd; stopPreview(); renderDraft(); };
+$('#swatches').onclick = e => { const b = e.target.closest('[data-c]'); if(b){ draft.color = b.dataset.c; renderDraft(); } };
+$('#ePreview').onclick = () => {
+  if(voices.has(previewVoice)) return stopPreview();
+  previewVoice = play(draft);
+};
+$('#eSave').onclick = () => {
+  const pad = padOf(draft.id), buf = buffers.get(draft.id);
+  draft.name = draft.name.trim() || 'Untitled';
+  if(buf && draft.trimEnd>=buf.duration-.005) draft.trimEnd = null;
+  stopPad(pad.id);
+  Object.assign(pad,draft); savePad(pad); closeSheets(); render();
+};
+$('#eDelete').onclick = async () => {
+  const id = draft.id;
+  if(!confirm(`Delete "${padOf(id).name}"?`)) return;
+  try{ await tx(['pads','sounds'],'readwrite',s => { s('pads').delete(id); s('sounds').delete(id); }); }
+  catch(e){ return saveFailed(e); }
+  stopPad(id); pads = pads.filter(p => p.id!==id); raw.delete(id); buffers.delete(id);
+  closeSheets(); render();
+};
+$$('.overlay').forEach(o => o.addEventListener('click',e => { if(e.target===o || e.target.closest('[data-close]')) closeSheets(); }));
+addEventListener('keydown',e => { if(e.key==='Escape') closeSheets(); });
+
+/* ---------- Adding sounds ---------- */
+// items: [{meta, data:ArrayBuffer, mime, buffer}]
+async function addSounds(items, replace){
+  let order = replace || !pads.length ? 0 : Math.max(...pads.map(p => p.order))+1;
+  const rows = items.map(it => ({...it, pad:cleanPad(it.meta,order++)}));
+  await tx(['pads','sounds'],'readwrite',s => {
+    if(replace){ s('pads').clear(); s('sounds').clear(); }
+    rows.forEach(r => { s('pads').put(r.pad); s('sounds').put({id:r.pad.id,data:r.data,mime:r.mime}); });
+  });
+  if(replace){ stopAll(); pads = []; raw.clear(); buffers.clear(); }
+  rows.forEach(r => { pads.push(r.pad); raw.set(r.pad.id,{data:r.data,mime:r.mime}); if(r.buffer) buffers.set(r.pad.id,r.buffer); });
+  render();
+}
+$('#fileInput').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if(!files.length) return;
+  toast(`Adding ${files.length} file(s)...`);
+  const items = [], bad = [];
+  for(const f of files){
+    try{
+      const data = await f.arrayBuffer();
+      const buffer = await decode(data);
+      items.push({data,buffer,mime:f.type||'audio/mpeg',meta:{name:f.name.replace(/\.[^.]+$/,''),category:settings.tab==='all'?(hasCat('sfx')?'sfx':settings.categories[0].id):settings.tab}});
+    }catch(err){ bad.push(f.name); }
+  }
+  if(items.length){
+    try{ await addSounds(items); }catch(err){ return saveFailed(err); }
+    navigator.storage?.persist?.().catch(()=>{});
+    query = ''; $('#search').value = ''; render();
+    $('#scroll').scrollTop = $('#scroll').scrollHeight;
+  }
+  toast(bad.length ? `Added ${items.length}. Unsupported: ${bad.join(', ')}` : `Added ${items.length} sound(s)`);
+};
+
+/* ---------- Demo sounds (synthesized, stored as WAV) ---------- */
+function wav(seconds, fn){
+  const rate = 22050, n = Math.floor(seconds*rate), out = new ArrayBuffer(44+n*2), d = new DataView(out);
+  const str = (o,s) => [...s].forEach((c,i) => d.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF'); d.setUint32(4,36+n*2,true); str(8,'WAVEfmt '); d.setUint32(16,16,true);
+  d.setUint16(20,1,true); d.setUint16(22,1,true); d.setUint32(24,rate,true); d.setUint32(28,rate*2,true);
+  d.setUint16(32,2,true); d.setUint16(34,16,true); str(36,'data'); d.setUint32(40,n*2,true);
+  let phase = 0;
+  const osc = f => { phase += f/rate; return Math.sin(2*Math.PI*phase); };
+  for(let i=0;i<n;i++){
+    const t = i/rate, fade = Math.min(1,t*400,(seconds-t)*80);
+    d.setInt16(44+i*2, Math.max(-1,Math.min(1,fn(t,osc)*fade))*30000, true);
+  }
+  return out;
+}
+const tone = (f,t) => Math.sin(2*Math.PI*f*t), sq = x => Math.sign(x)*.45, noise = () => Math.random()*2-1;
+const notes = (list,len) => (t,osc) => { const i = Math.min(list.length-1,Math.floor(t/len)); return osc(list[i])*.6*Math.exp(-(t-i*len)*6); };
+const DEMOS = [
+  ['Air Horn','meme',.9,(t)=>[440,554,659].reduce((a,f)=>a+((t*f%1)*2-1),0)*.25],
+  ['Boing','meme',.6,(t,o)=>o(180+120*Math.sin(t*50)*Math.exp(-t*4))*Math.exp(-t*4)],
+  ['Sad Trombone','meme',1.4,(t,o)=>sq(o([294,277,262,247][Math.min(3,Math.floor(t/.33))]*(t>1?1+.03*Math.sin(t*35):1)))],
+  ['Buzzer','meme',.7,(t)=>sq(tone(110,t))+sq(tone(116,t))*.6],
+  ['Laser','sfx',.4,(t,o)=>sq(o(1600*Math.exp(-t*7)+80))],
+  ['Coin','sfx',.5,(t,o)=>sq(o(t<.08?988:1319))*Math.exp(-t*4)],
+  ['Explosion','sfx',1.2,(()=>{let y=0;return t=>{y+=(noise()-y)*.12;return y*3*Math.exp(-t*3.5)}})()],
+  ['Pop','sfx',.15,(t,o)=>o(300+2500*t)*Math.exp(-t*25)],
+  ['Kick','music',.45,(t,o)=>o(45+130*Math.exp(-t*25))*Math.exp(-t*7)],
+  ['Snare','music',.3,(t)=>(noise()*.7+tone(190,t)*.4)*Math.exp(-t*14)],
+  ['Hi-Hat','music',.12,(()=>{let prev=0;return t=>{const x=noise(),y=x-prev;prev=x;return y*.35*Math.exp(-t*35)}})()],
+  ['Victory','music',1.1,notes([523,659,784,1047,1047,1047],.14)]
+];
+function addDemos(){
+  // Bring back any default section the demo sounds need.
+  DEFAULT_CATS.forEach(c => { if(!hasCat(c.id)) settings.categories.push({...c}); });
+  renderTabs(); saveSettings(true);
+  return Promise.all(DEMOS.map(async ([name,category,len,fn],i) => {
+    const data = wav(len,fn);
+    const buffer = await decode(data).catch(() => null);
+    return {data,buffer,mime:'audio/wav',meta:{name,category,color:COLORS[i%COLORS.length]}};
+  })).then(items => addSounds(items));
+}
+
+/* ---------- Backup ---------- */
+function toBase64(buf){
+  const b = new Uint8Array(buf); let s = '';
+  for(let i=0;i<b.length;i+=0x8000) s += String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+  return btoa(s);
+}
+function fromBase64(str){
+  const s = atob(str), b = new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) b[i] = s.charCodeAt(i);
+  return b.buffer;
+}
+let backupFile = null;
+$('#exportBtn').onclick = () => {
+  try{
+    const parts = ['{"app":"soundpad","version":1,"settings":',JSON.stringify(settings),',"pads":['];
+    pads.forEach((p,i) => {
+      const s = raw.get(p.id);
+      parts.push((i?',':'')+JSON.stringify({...p,mime:s.mime,data:toBase64(s.data)}));
+    });
+    parts.push(']}');
+    const name = `soundpad-backup-${new Date().toISOString().slice(0,10)}.json`;
+    const blob = new Blob(parts,{type:'application/json'});
+    backupFile = window.File ? new File([blob],name,{type:'application/json'}) : null;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href),60000);
+    $('#shareBtn').hidden = !(backupFile && navigator.canShare?.({files:[backupFile]}));
+    toast('Backup created');
+  }catch(e){ console.error(e); toast('Export failed. The library may be too large.'); }
+};
+$('#shareBtn').onclick = () => navigator.share({files:[backupFile]}).catch(()=>{});
+let importMode = 'add';
+$$('[data-import]').forEach(b => b.onclick = () => { importMode = b.dataset.import; $('#importInput').click(); });
+$('#importInput').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  const replace = importMode==='replace';
+  if(replace && !confirm('Replace all current pads and settings with this backup?')) return;
+  toast('Importing...');
+  const before = settings.categories;
+  try{
+    const json = JSON.parse(await file.text());
+    if(json.app!=='soundpad' || !Array.isArray(json.pads)) throw new Error('format');
+    const items = [];
+    for(const p of [...json.pads].sort((a,b) => a.order-b.order)){
+      const data = fromBase64(p.data);
+      items.push({meta:p,data,mime:String(p.mime||'audio/mpeg'),buffer:await decode(data).catch(() => null)});
+    }
+    const incoming = cleanCats(json.settings?.categories);
+    if(replace) settings.categories = incoming;
+    else {
+      // Keep existing sections; match by id or name, and append new ones.
+      settings.categories = before.map(c => ({...c}));
+      items.forEach(it => {
+        const c = incoming.find(x => x.id===it.meta.category); if(!c) return;
+        const same = settings.categories.find(x => x.id===c.id || x.name.toLowerCase()===c.name.toLowerCase());
+        if(same) it.meta = {...it.meta,category:same.id};
+        else settings.categories.push({...c});
+      });
+    }
+    await addSounds(items,replace);
+    if(!replace){ saveSettings(true); renderTabs(); }
+    if(replace){
+      settings = {...cleanSettings(json.settings),seeded:true};
+      saveSettings(true); renderControls(); routeMaster(); render();
+    }
+    closeSheets(); toast(`Imported ${items.length} sound(s)`);
+  }catch(err){ settings.categories = before; console.error(err); toast('Import failed. Choose a valid Soundpad backup.'); }
+};
+$('#demoBtn').onclick = () => addDemos().then(() => { closeSheets(); toast('Demo sounds added'); }).catch(saveFailed);
+$('#wipeBtn').onclick = async () => {
+  if(!confirm('Delete every pad and sound? This cannot be undone.')) return;
+  try{ await addSounds([],true); closeSheets(); }catch(e){ saveFailed(e); }
+};
+
+/* ---------- Toolbar and controls ---------- */
+const stopNow = () => { stopAll(); previewVoice = null; };
+$('#stopAll').addEventListener('pointerdown',() => { buzz(); stopNow(); });
+$('#stopAll').addEventListener('click',stopNow);
+$('#addBtn').onclick = () => $('#fileInput').click();
+$('#editBtn').onclick = () => {
+  editing = !editing; stopAll();
+  $('#editBtn').setAttribute('aria-pressed',editing);
+  $('#grid').classList.toggle('editing',editing);
+  $('#editHint').hidden = !editing;
+  updateLock();
+};
+$('#settingsBtn').onclick = () => { $('#shareBtn').hidden = true; $('#settingsOverlay').hidden = false; };
+$('#themeBtn').onclick = () => { settings.theme = settings.theme==='dark'?'light':'dark'; renderControls(); saveSettings(true); };
+$('#searchBtn').onclick = () => {
+  const s = $('#search'); s.hidden = !s.hidden; $('#title').hidden = !s.hidden;
+  if(s.hidden){ s.value = ''; query = ''; render(); } else s.focus();
+};
+$('#search').oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
+$('#masterVol').oninput = e => { settings.volume = +e.target.value; if(master) master.gain.value = (settings.volume/100)**2; renderControls(); saveSettings(); };
+$('#echo').oninput = e => { settings.echo = +e.target.value; applyEcho(); renderControls(); saveSettings(); };
+$('#speed').oninput = e => setSpeed(+e.target.value);
+$('#speedReset').onclick = () => setSpeed(1);
+$('#modes').onclick = e => { const b = e.target.closest('[data-mode]'); if(!b) return; stopAll(); settings.mode = b.dataset.mode; renderControls(); updateLock(); saveSettings(true); };
+let sectionId = null;
+function openSection(id){
+  $('#menuOverlay').hidden = true;
+  sectionId = id;
+  const c = settings.categories.find(x => x.id===id);
+  $('#secTitle').textContent = c ? 'Edit Section' : 'New Section';
+  $('#secName').value = c ? c.name : '';
+  $('#secDelete').hidden = !c || settings.categories.length<2;
+  $('#sectionOverlay').hidden = false;
+  if(!c) $('#secName').focus();
+}
+function showTab(id){
+  settings.tab = id; renderControls(); render(); $('#scroll').scrollTop = 0; saveSettings(true);
+}
+$('#secBtn').onclick = () => { renderTabs(); $('#menuOverlay').hidden = false; };
+$('#addSection').onclick = () => openSection(null);
+$('#menuList').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.edit) return openSection(b.dataset.edit);
+  closeSheets(); showTab(b.dataset.tab);
+};
+$('#sectionForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('#secName').value.trim();
+  if(!name) return toast('Enter a section name.');
+  if(name.toLowerCase()==='all' || settings.categories.some(c => c.id!==sectionId && c.name.toLowerCase()===name.toLowerCase())) return toast('That name is already used.');
+  let c = settings.categories.find(x => x.id===sectionId);
+  if(c) c.name = name; else settings.categories.push(c = {id:uid(),name});
+  closeSheets(); showTab(c.id);
+};
+$('#secDelete').onclick = async () => {
+  const gone = settings.categories.find(c => c.id===sectionId);
+  const rest = settings.categories.filter(c => c.id!==sectionId);
+  if(!confirm(`Delete section "${gone.name}"? Its sounds will move to "${rest[0].name}".`)) return;
+  const moved = pads.filter(p => p.category===sectionId);
+  try{ await tx(['pads'],'readwrite',s => moved.forEach(p => s('pads').put({...p,category:rest[0].id}))); }
+  catch(e){ return saveFailed(e); }
+  moved.forEach(p => p.category = rest[0].id);
+  settings.categories = rest; closeSheets(); showTab('all');
+};
+$('#sHaptics').onchange = e => { settings.haptics = e.target.checked; buzz(); saveSettings(true); };
+$('#sLimiter').onchange = e => { settings.limiter = e.target.checked; routeMaster(); saveSettings(true); };
+$('#sRows').onchange = e => { settings.rows = e.target.checked?5:4; renderControls(); updateLock(); saveSettings(true); };
+addEventListener('resize',updateLock);
+
+/* ---------- Home screen icon ---------- */
+function makeIcon(){
+  const c = document.createElement('canvas'); c.width = c.height = 180;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0f1115'; g.fillRect(0,0,180,180);
+  [0,1,2,3].forEach(i => { g.fillStyle = COLORS[[0,3,5,2][i]]; g.fillRect(34+(i%2)*60,34+(i>>1)*60,52,52); });
+  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png');
+  const f = l.cloneNode(); f.rel = 'icon';
+  document.head.append(l,f);
+}
+
+/* ---------- Start ---------- */
+async function init(){
+  makeIcon();
+  if(!navigator.vibrate) $('#hapticNote').textContent = 'Not supported by this browser (including iPhone Safari)';
+  try{
+    db = await openDB();
+    const saved = await tx(['meta'],'readonly',s => s('meta').get('settings'));
+    if(saved) settings = cleanSettings(saved);
+  }catch(e){ console.error(e); db = null; toast('Storage unavailable. Sounds will not be saved.'); }
+  renderControls(); initAudio();
+  try{
+    pads = (await getAll('pads')).sort((a,b) => a.order-b.order);
+    (await getAll('sounds')).forEach(s => raw.set(s.id,s));
+    render();
+    await Promise.all(pads.map(async p => {
+      const b = await decode(raw.get(p.id).data).catch(() => null);
+      if(b) buffers.set(p.id,b);
+    }));
+    if(!settings.seeded){
+      if(!pads.length) await addDemos();
+      settings.seeded = true; saveSettings(true);
+    }
+  }catch(e){ console.error(e); toast('Could not load saved sounds.'); }
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>
