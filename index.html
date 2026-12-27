@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Soundpad">
 <meta name="format-detection" content="telephone=no">
 <title>Soundpad</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#0f1115; --surface:#181b22; --surface-2:#222631; --line:#2e3340;
@@ -221,6 +224,7 @@ canvas{width:100%;height:56px;background:var(--surface-2);border-radius:10px}
     <label class="switch"><span>Haptic feedback<small id="hapticNote">Short vibration on each tap</small></span><input type="checkbox" id="sHaptics"></label>
     <label class="switch"><span>Limiter<small>Reduces distortion when many sounds overlap. Adds a few ms of delay.</small></span><input type="checkbox" id="sLimiter"></label>
     <label class="switch"><span>5 rows per screen<small>Smaller pads, 3 x 5 layout</small></span><input type="checkbox" id="sRows"></label>
+    <button class="btn primary" id="installBtn" style="flex:none" hidden>Install App</button>
     <div class="field">Backup
       <div class="row">
         <button class="btn" id="exportBtn"><svg><use href="#i-down"/></svg>Export</button>
@@ -890,20 +894,21 @@ $('#sLimiter').onchange = e => { settings.limiter = e.target.checked; routeMaste
 $('#sRows').onchange = e => { settings.rows = e.target.checked?5:4; renderControls(); updateLock(); saveSettings(true); };
 addEventListener('resize',updateLock);
 
-/* ---------- Home screen icon ---------- */
-function makeIcon(){
-  const c = document.createElement('canvas'); c.width = c.height = 180;
-  const g = c.getContext('2d');
-  g.fillStyle = '#0f1115'; g.fillRect(0,0,180,180);
-  [0,1,2,3].forEach(i => { g.fillStyle = COLORS[[0,3,5,2][i]]; g.fillRect(34+(i%2)*60,34+(i>>1)*60,52,52); });
-  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png');
-  const f = l.cloneNode(); f.rel = 'icon';
-  document.head.append(l,f);
-}
+/* ---------- Install as an app (PWA) ---------- */
+let installEvent = null;
+if('serviceWorker' in navigator && window.isSecureContext)
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mode unavailable',e));
+addEventListener('beforeinstallprompt',e => { e.preventDefault(); installEvent = e; $('#installBtn').hidden = false; });
+addEventListener('appinstalled',() => { installEvent = null; $('#installBtn').hidden = true; });
+$('#installBtn').onclick = async () => {
+  if(!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null; $('#installBtn').hidden = true;
+};
 
 /* ---------- Start ---------- */
 async function init(){
-  makeIcon();
   if(!navigator.vibrate) $('#hapticNote').textContent = 'Not supported by this browser (including iPhone Safari)';
   try{
     db = await openDB();
