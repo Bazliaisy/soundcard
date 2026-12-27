@@ -1,5 +1,5 @@
 // Network first, so new uploads show up; the cache is the offline copy.
-const CACHE = 'soundpad-v1';
+const CACHE = 'soundpad-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

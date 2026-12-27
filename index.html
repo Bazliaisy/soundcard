@@ -104,10 +104,11 @@ main{flex:1;min-height:0;container-type:size;position:relative}
 .hold-lock .pad{touch-action:none}
 #editHint{font-size:12px;text-align:center;color:var(--muted)}
 
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 nav button{height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
 nav button:active{transform:scale(.93);background:var(--surface-2)}
 #stopAll{color:var(--danger)}
+#micBtn.on{background:var(--danger);color:#fff}
 #addBtn{background:var(--accent);color:#fff}
 #editBtn[aria-pressed=true]{background:var(--surface-2);color:var(--accent)}
 
@@ -134,12 +135,112 @@ canvas{width:100%;height:56px;background:var(--surface-2);border-radius:10px}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:20;width:max-content;max-width:90%;text-align:center;pointer-events:none}
 @media (max-height:620px){header{gap:5px}.slider-row input[type=range]{height:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Minimal style ---------- */
+:root{--bg:#0e0e10;--surface:#161619;--surface-2:#202024;--line:#2a2a2f;--text:#f4f4f5;--muted:#85858e;--accent:#f4f4f5;--on-accent:#111113;--danger:#f0616d}
+[data-theme="light"]{--bg:#fafafa;--surface:#ffffff;--surface-2:#efeff1;--line:#e4e4e7;--text:#18181b;--muted:#71717a;--accent:#18181b;--on-accent:#ffffff;--danger:#d63447}
+.topline h1{font-weight:600}
+.icon-btn{background:transparent;border-color:transparent}
+.sliders{background:transparent;border:0;padding:0 2px}
+input[type=range]::-webkit-slider-runnable-track{height:3px}
+input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6.5px;border:0;box-shadow:none}
+input[type=range]::-moz-range-track{height:3px}
+.seg{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+.seg button{border-radius:0;border-bottom:2px solid transparent}
+.seg button[aria-pressed=true]{background:transparent;box-shadow:none;border-bottom-color:var(--text)}
+.sec-btn{background:transparent;border-color:var(--line);font-weight:600}
+.pad,.pad.pressed,.pad.playing,.pad.playing.pressed{background:var(--surface);box-shadow:none;border-radius:14px}
+.pad{border:1px solid var(--line)}
+.pad::before{width:8px;height:8px;border-radius:50%;box-shadow:none}
+.pad.pressed{transform:scale(.95);background:color-mix(in srgb,var(--c) 18%,var(--surface));border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.pad.playing{border-color:var(--c)}
+.pad-name{font-weight:500}
+.bar{height:2px;background:transparent}
+.editing .pad{border:1px dashed var(--muted)}
+nav{background:var(--bg)}
+nav button{font-weight:500}
+#addBtn,.btn.primary,.menu-item[aria-current=true],.menu-item[aria-current=true] small{color:var(--on-accent)}
+.switch input:checked::after{background:var(--on-accent)}
+
+/* ---------- Liquid glass dock and switches ---------- */
+#app{position:relative}
+#scroll{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+#grid{grid-auto-rows:max(72px,calc((100cqh - 106px - env(safe-area-inset-bottom) - (var(--rows) - 1) * 10px) / var(--rows)))}
+:root{--glass:rgba(22,23,27,.74);--rim:rgba(255,255,255,.34);--pill:rgba(255,255,255,.11);--lensfill:#3b3c41}
+[data-theme="light"]{--glass:rgba(255,255,255,.72);--rim:rgba(0,0,0,.2);--pill:rgba(0,0,0,.07);--lensfill:#e9eaee}
+nav{position:absolute;left:0;right:0;bottom:0;z-index:11;display:flex;gap:10px;align-items:center;background:none;border:0;padding:8px 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+#editOverlay,#menuOverlay,#sectionOverlay{z-index:12}
+#micOverlay,#settingsOverlay{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#micOverlay .sheet,#settingsOverlay .sheet{max-height:calc(100dvh - 110px);border-radius:26px;margin:0 8px}
+.dock,#stopAll{pointer-events:auto;position:relative;background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dock::before,#stopAll::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(160deg,var(--rim),transparent 35%,transparent 65%,var(--rim));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.dock{flex:1;display:grid;grid-template-columns:repeat(4,1fr);height:62px;padding:4px;border-radius:99px;touch-action:none}
+nav .dock button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--text)}
+nav .dock button{position:relative;z-index:1;border-radius:99px}
+nav .dock button:active{background:transparent;transform:none}
+nav .dock button.sel{background:var(--pill)}
+nav .dock button.sel svg{fill:currentColor}
+nav .dock #micBtn.on{color:var(--danger)}
+nav .dock #editBtn[aria-pressed=true]{background:transparent;color:var(--text)}
+nav #stopAll{width:62px;height:62px;flex:none;border-radius:50%;color:var(--danger);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+nav #stopAll:active{transform:scale(1.16);background:var(--lensfill)}
+
+#dockGl{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none;display:none;background:none;border-radius:0}
+/* With WebGL the canvas draws the bar; the real buttons stay on top, invisible, for taps and keyboards. */
+.dock.gl{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dock.gl::before{display:none}
+.dock.gl #dockGl{display:block}
+nav .dock.gl button,nav .dock.gl button.sel,nav .dock.gl #micBtn.on,nav .dock.gl #editBtn[aria-pressed=true]{color:transparent;background:none}
+.dock.gl button svg{visibility:hidden}
+.switch input{width:62px;height:28px;border:0;background:#8a8d9455;overflow:visible;transition:background .3s;cursor:pointer}
+.switch input:checked{background:#34d158}
+.switch input::after,.switch input:checked::after{width:38px;height:24px;top:2px;left:2px;border-radius:99px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);
+  transition:left .38s cubic-bezier(.3,1.35,.5,1),width .25s,height .25s cubic-bezier(.3,1.8,.5,1),top .25s cubic-bezier(.3,1.8,.5,1),margin .25s,background .18s,box-shadow .18s}
+.switch input:checked::after{left:22px}
+.switch input:active::after,.switch input.morph::after{width:54px;height:40px;top:-6px;margin-left:-8px;background:rgba(255,255,255,.04);
+  box-shadow:inset 0 0 1px 1px rgba(255,255,255,.3),inset 0 0 2px 6px rgba(20,20,24,.78),inset 3px 4px 2px 5px rgba(120,255,120,.45),inset -4px -4px 2px 5px rgba(255,200,80,.45),inset 4px -4px 3px 5px rgba(80,120,255,.45),0 4px 12px rgba(0,0,0,.35)}
+
+/* ---------- Motion ---------- */
+:root{--spring:cubic-bezier(.3,1.45,.5,1);--ease:cubic-bezier(.2,.8,.2,1)}
+.overlay{transition:opacity .26s ease,display .26s allow-discrete}
+.overlay .sheet{transition:transform .34s var(--ease)}
+.overlay[hidden]{opacity:0;pointer-events:none}
+.overlay[hidden] .sheet{transform:translateY(60px)}
+@starting-style{.overlay:not([hidden]){opacity:0}.overlay:not([hidden]) .sheet{transform:translateY(100%)}}
+
+#grid.enter .pad,#grid.enter~#empty{animation:padIn .34s var(--ease) backwards;animation-delay:calc(var(--n,0) * 22ms)}
+@keyframes padIn{from{opacity:0;transform:translateY(14px) scale(.92)}}
+.pad{transition:transform .28s var(--spring),box-shadow .25s,border-color .25s,background-color .25s}
+.pad.pressed{transition-duration:.05s}
+.ripple{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--c);pointer-events:none;animation:ripple .5s ease-out forwards}
+@keyframes ripple{from{opacity:.45;transform:scale(.3)}to{opacity:0;transform:scale(9)}}
+.badge .count:not(:empty){animation:pop .25s var(--spring)}
+@keyframes pop{from{transform:scale(.5)}}
+
+#modes{position:relative}
+#modes button{transition:color .2s;border-bottom-color:transparent!important}
+#modes::after{content:"";position:absolute;left:0;bottom:-1px;width:25%;height:2px;background:var(--text);transform:translateX(calc(var(--i,0) * 100%));transition:transform .35s var(--spring)}
+
+.icon-btn,.btn,.sec-btn,.menu-item,.swatches button{transition:transform .25s var(--spring),background-color .2s,box-shadow .2s}
+.icon-btn:active,.btn:active,.menu-item:active,.swatches button:active{transform:scale(.9);transition-duration:.06s}
+input[type=range]::-webkit-slider-thumb{transition:transform .2s var(--spring)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35)}
+.menu-row{animation:padIn .3s var(--ease) backwards}
+.menu-row:nth-child(2){animation-delay:30ms}.menu-row:nth-child(3){animation-delay:60ms}.menu-row:nth-child(4){animation-delay:90ms}.menu-row:nth-child(n+5){animation-delay:120ms}
+#toast:not([hidden]){animation:toastIn .3s var(--spring)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px) scale(.94)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
@@ -161,6 +262,7 @@ canvas{width:100%;height:56px;background:var(--surface-2);border-radius:10px}
     <div class="topline">
       <h1 id="title">Soundpad</h1>
       <input type="search" id="search" placeholder="Search sounds" aria-label="Search sounds" hidden>
+      <button class="icon-btn" id="addBtn" aria-label="Add Sound"><svg><use href="#i-plus"/></svg></button>
       <button class="icon-btn" id="searchBtn" aria-label="Search"><svg><use href="#i-search"/></svg></button>
       <button class="icon-btn" id="themeBtn" aria-label="Switch theme"><svg><use id="themeIcon" href="#i-sun"/></svg></button>
     </div>
@@ -186,10 +288,14 @@ canvas{width:100%;height:56px;background:var(--surface-2);border-radius:10px}
   </main>
 
   <nav>
-    <button id="stopAll"><svg><use href="#i-stop"/></svg>Stop All</button>
-    <button id="addBtn"><svg><use href="#i-plus"/></svg>Add Sound</button>
-    <button id="editBtn" aria-pressed="false"><svg><use href="#i-edit"/></svg>Edit</button>
-    <button id="settingsBtn"><svg><use href="#i-sliders"/></svg>Audio</button>
+    <div class="dock" id="dock">
+      <canvas id="dockGl" aria-hidden="true"></canvas>
+      <button id="padsBtn"><svg><use href="#i-grid"/></svg>Pads</button>
+      <button id="micBtn"><svg><use href="#i-mic"/></svg>Mic</button>
+      <button id="editBtn" aria-pressed="false"><svg><use href="#i-edit"/></svg>Edit</button>
+      <button id="settingsBtn"><svg><use href="#i-sliders"/></svg>Audio</button>
+    </div>
+    <button id="stopAll" aria-label="Stop All"><svg><use href="#i-stop"/></svg></button>
   </nav>
 </div>
 
@@ -239,6 +345,17 @@ canvas{width:100%;height:56px;background:var(--surface-2);border-radius:10px}
       <button class="btn" id="demoBtn">Add demo sounds</button>
       <button class="btn danger" id="wipeBtn">Delete all pads</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="micOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Microphone">
+    <h2>Microphone <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></h2>
+    <div class="field">Record a new pad (up to 60 seconds)
+      <button class="btn primary" id="recBtn" style="flex:none">Start Recording</button>
+    </div>
+    <label class="switch"><span>Live mic<small>Plays your voice through the speaker. Uses the Echo and Volume sliders. Keep the phone away from the speaker to avoid howling.</small></span><input type="checkbox" id="liveMic"></label>
+    <label class="field"><span id="micVolLabel">Mic volume 70%</span><input type="range" id="micVol" min="0" max="150" value="70"></label>
   </div>
 </div>
 
@@ -375,6 +492,7 @@ function buildEcho(){
   echo.send.connect(echo.delay); echo.delay.connect(master);
   echo.delay.connect(echo.tone); echo.tone.connect(echo.feedback); echo.feedback.connect(echo.delay);
   applyEcho();
+  connectMic();
 }
 function applyEcho(){
   if(!echo) return;
@@ -481,7 +599,8 @@ function render(){
     grid.appendChild(el); padEls.set(p.id,el);
   });
   $('#empty').hidden = list.length>0;
-  $('#empty').textContent = pads.length ? (query ? 'No sounds match your search.' : 'This section is empty. Tap Add Sound to upload here.') : 'No sounds yet. Tap Add Sound to upload audio files.';
+  $('#empty').textContent = pads.length ? (query ? 'No sounds match your search.' : 'This section is empty. Tap + at the top to upload here.') : 'No sounds yet. Tap + at the top to upload audio files.';
+  [...grid.children].forEach((el,i) => el.style.setProperty('--n',Math.min(i,14)));
   paint(); renderTabs(); updateLock();
 }
 function updateLock(){
@@ -490,11 +609,12 @@ function updateLock(){
 }
 function renderControls(){
   document.documentElement.dataset.theme = settings.theme;
-  $('meta[name=theme-color]').content = settings.theme==='light'?'#eef0f5':'#0f1115';
+  $('meta[name=theme-color]').content = settings.theme==='light'?'#fafafa':'#0e0e10';
   $('#themeIcon').setAttribute('href', settings.theme==='light'?'#i-moon':'#i-sun');
   $('#masterVol').value = settings.volume; $('#volOut').textContent = settings.volume+'%';
   $('#speed').value = settings.speed; $('#speedReset').textContent = settings.speed.toFixed(2)+'x';
   $('#echo').value = settings.echo; $('#echoOut').textContent = settings.echo ? settings.echo+'%' : 'Off';
+  $('#modes').style.setProperty('--i',MODES.indexOf(settings.mode));
   $$('#modes button').forEach(b => b.setAttribute('aria-pressed',b.dataset.mode===settings.mode));
   renderTabs();
   $('#grid').style.setProperty('--rows',settings.rows);
@@ -532,7 +652,16 @@ function toast(msg){
 const padOf = id => pads.find(p => p.id===id);
 const buzz = () => { if(settings.haptics && navigator.vibrate) try{ navigator.vibrate(25); }catch(e){} };
 
-function press(el, key){
+// Drawn after the sound starts, so it never delays audio.
+function ripple(el, point){
+  const box = el.getBoundingClientRect(), dot = document.createElement('span');
+  dot.className = 'ripple';
+  dot.style.left = (point ? point.clientX-box.left : box.width/2)+'px';
+  dot.style.top = (point ? point.clientY-box.top : box.height/2)+'px';
+  el.appendChild(dot);
+  setTimeout(() => dot.remove(),520);
+}
+function press(el, key, point){
   const pad = padOf(el.dataset.id); if(!pad) return;
   unlock(); buzz();
   el.classList.add('pressed');
@@ -543,6 +672,7 @@ function press(el, key){
   else if(settings.mode==='spam' && pad.loop && active) stopPad(pad.id);  // avoid stacking endless loops
   else voice = play(pad);
   holds.set(key,{voice,el,hold:settings.mode==='hold'});
+  ripple(el,point);
 }
 function release(key, cancelled){
   const h = holds.get(key); if(!h) return;
@@ -555,7 +685,7 @@ const grid = $('#grid');
 grid.addEventListener('pointerdown', e => {
   const el = e.target.closest('.pad'); if(!el || e.button>0) return;
   if(editing){ if(e.target.closest('.handle')) startDrag(e,el); return; }
-  press(el,e.pointerId);
+  press(el,e.pointerId,e);
 });
 addEventListener('pointerup', e => release(e.pointerId,false));
 addEventListener('pointercancel', e => release(e.pointerId,true));
@@ -642,7 +772,7 @@ function drawWave(buf){
   }
 }
 function stopPreview(){ stopVoice(previewVoice); previewVoice = null; }
-function closeSheets(){ stopPreview(); draft = null; $('#editOverlay').hidden = true; $('#settingsOverlay').hidden = true; $('#sectionOverlay').hidden = true; $('#menuOverlay').hidden = true; }
+function closeSheets(){ stopPreview(); draft = null; $('#editOverlay').hidden = true; $('#settingsOverlay').hidden = true; $('#sectionOverlay').hidden = true; $('#menuOverlay').hidden = true; $('#micOverlay').hidden = true; stopRecording(); }
 
 $('#eName').oninput = e => draft.name = e.target.value;
 $('#eCat').onchange = e => draft.category = e.target.value;
@@ -825,20 +955,116 @@ $('#wipeBtn').onclick = async () => {
   try{ await addSounds([],true); closeSheets(); }catch(e){ saveFailed(e); }
 };
 
+/* ---------- Microphone: record a pad, or play live ---------- */
+let live = null, micGain = null, recorder = null, recTimer = 0, micBusy = false;
+function micState(){
+  const rec = !!recorder;
+  $('#micBtn').classList.toggle('on', rec || !!live);
+  $('#liveMic').checked = !!live;
+  if(!rec) $('#recBtn').textContent = 'Start Recording';
+}
+// iPhone needs a different audio session while the microphone is open.
+function audioMode(type){ try{ if(navigator.audioSession) navigator.audioSession.type = type; }catch(e){} }
+async function getMic(constraints){
+  if(!navigator.mediaDevices?.getUserMedia){ toast('Microphone needs an HTTPS link and a supported browser.'); return null; }
+  micBusy = true;
+  try{
+    audioMode('play-and-record');
+    return await navigator.mediaDevices.getUserMedia({audio:constraints});
+  }catch(e){
+    audioMode('playback');
+    toast(e.name==='NotAllowedError' ? 'Microphone permission was blocked. Allow it in your browser settings.' : 'No microphone available.');
+    return null;
+  }finally{ micBusy = false; }
+}
+const closeMic = stream => { stream.getTracks().forEach(t => t.stop()); audioMode('playback'); };
+function connectMic(){
+  if(!micGain) return;
+  micGain.disconnect(); micGain.connect(master); micGain.connect(echo.send);
+}
+async function liveOn(){
+  if(micBusy || live || recorder || !ctx) return micState();
+  const stream = await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false});
+  if(!stream) return micState();
+  if($('#micOverlay').hidden || document.hidden){ closeMic(stream); return micState(); }
+  unlock();
+  const source = ctx.createMediaStreamSource(stream);
+  micGain = ctx.createGain(); micGain.gain.value = $('#micVol').value/100;
+  source.connect(micGain); connectMic();
+  live = {stream,source};
+  micState();
+}
+function liveOff(){
+  if(!live) return;
+  live.source.disconnect(); micGain.disconnect(); closeMic(live.stream);
+  live = micGain = null; micState();
+}
+async function startRecording(){
+  if(micBusy || recorder) return;
+  if(!window.MediaRecorder) return toast('Recording is not supported by this browser.');
+  liveOff(); stopAll();
+  const stream = await getMic(true);
+  if(!stream) return;
+  if($('#micOverlay').hidden || document.hidden) return closeMic(stream);
+  let rec;
+  try{ rec = new MediaRecorder(stream); rec.start(); }
+  catch(e){ closeMic(stream); return toast('Could not start recording.'); }
+  const chunks = [], category = settings.tab==='all' ? settings.categories[0].id : settings.tab;
+  rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    closeMic(stream);
+    try{
+      const blob = new Blob(chunks,{type:rec.mimeType});
+      const data = await blob.arrayBuffer();
+      const buffer = await decode(data);
+      const time = new Date().toLocaleTimeString('en-GB');
+      await addSounds([{data,buffer,mime:blob.type||'audio/webm',meta:{name:`Recording ${time}`,category}}]);
+      navigator.storage?.persist?.().catch(()=>{});
+      toast('Recording saved as a new pad');
+    }catch(e){ console.error(e); toast('Could not save the recording. Try again.'); }
+  };
+  recorder = rec;
+  const started = Date.now();
+  const show = () => {
+    const sec = Math.floor((Date.now()-started)/1000);
+    $('#recBtn').textContent = `Stop and Save (${sec}s)`;
+    if(sec>=60) stopRecording();
+  };
+  recTimer = setInterval(show,250); show(); micState();
+}
+function stopRecording(){
+  if(!recorder) return;
+  clearInterval(recTimer);
+  const r = recorder; recorder = null;
+  if(r.state!=='inactive') r.stop();
+  micState();
+}
+$('#micBtn').onclick = () => { closeSheets(); micState(); $('#micOverlay').hidden = false; };
+$('#recBtn').onclick = () => recorder ? closeSheets() : startRecording();
+$('#liveMic').onchange = e => e.target.checked ? liveOn() : liveOff();
+$('#micVol').oninput = e => { $('#micVolLabel').textContent = `Mic volume ${e.target.value}%`; if(micGain) micGain.gain.value = e.target.value/100; };
+document.addEventListener('visibilitychange',() => { if(document.hidden){ stopRecording(); liveOff(); } });
+
 /* ---------- Toolbar and controls ---------- */
-const stopNow = () => { stopAll(); previewVoice = null; };
+const stopNow = () => { stopAll(); previewVoice = null; liveOff(); };
 $('#stopAll').addEventListener('pointerdown',() => { buzz(); stopNow(); });
 $('#stopAll').addEventListener('click',stopNow);
 $('#addBtn').onclick = () => $('#fileInput').click();
-$('#editBtn').onclick = () => {
-  editing = !editing; stopAll();
+function setEditing(on){
+  if(editing===on) return;
+  editing = on; stopAll();
   $('#editBtn').setAttribute('aria-pressed',editing);
   $('#grid').classList.toggle('editing',editing);
   $('#editHint').hidden = !editing;
   updateLock();
+}
+$('#padsBtn').onclick = () => { closeSheets(); setEditing(false); };
+$('#editBtn').onclick = () => { closeSheets(); setEditing(true); };
+$('#settingsBtn').onclick = () => { closeSheets(); $('#shareBtn').hidden = true; $('#settingsOverlay').hidden = false; };
+$('#themeBtn').onclick = () => {
+  settings.theme = settings.theme==='dark'?'light':'dark'; saveSettings(true);
+  if(document.startViewTransition) document.startViewTransition(renderControls); else renderControls();
 };
-$('#settingsBtn').onclick = () => { $('#shareBtn').hidden = true; $('#settingsOverlay').hidden = false; };
-$('#themeBtn').onclick = () => { settings.theme = settings.theme==='dark'?'light':'dark'; renderControls(); saveSettings(true); };
 $('#searchBtn').onclick = () => {
   const s = $('#search'); s.hidden = !s.hidden; $('#title').hidden = !s.hidden;
   if(s.hidden){ s.value = ''; query = ''; render(); } else s.focus();
@@ -860,7 +1086,14 @@ function openSection(id){
   $('#sectionOverlay').hidden = false;
   if(!c) $('#secName').focus();
 }
+let enterTimer;
+function animateGrid(){
+  const g = $('#grid');
+  clearTimeout(enterTimer); g.classList.remove('enter'); void g.offsetWidth; g.classList.add('enter');
+  enterTimer = setTimeout(() => g.classList.remove('enter'),700);
+}
 function showTab(id){
+  animateGrid();
   settings.tab = id; renderControls(); render(); $('#scroll').scrollTop = 0; saveSettings(true);
 }
 $('#secBtn').onclick = () => { renderTabs(); $('#menuOverlay').hidden = false; };
@@ -907,6 +1140,193 @@ $('#installBtn').onclick = async () => {
   installEvent = null; $('#installBtn').hidden = true;
 };
 
+/* ---------- Liquid glass dock: WebGL lens that bends and magnifies the tabs ---------- */
+const dock = $('#dock'), glCanvas = $('#dockGl');
+const tabs = [...dock.querySelectorAll('button')];
+const PAD = 14;
+const ICONS = [
+  'M4.5 3h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3ZM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3ZM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14ZM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5Z',
+  'M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3ZM19 10v1a7 7 0 0 1-14 0v-1M12 18v4',
+  'M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z',
+  'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4'
+].map(d => new Path2D(d));
+const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+const FS = `precision highp float;
+uniform sampler2D uTex;uniform vec2 uSize;uniform vec4 uLens;uniform float uG,uK;varying vec2 v;
+float sdf(vec2 p){vec2 q=p-uLens.xy;float h=uLens.w;q.x=sign(q.x)*max(abs(q.x)-(uLens.z-h),0.);return length(q)-h;}
+vec4 tx(vec2 p){return texture2D(uTex,p/uSize);}
+vec3 hsv(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}
+void main(){
+  vec2 p=vec2(v.x,1.-v.y)*uSize;
+  vec4 base=tx(p);
+  if(uG<.002){gl_FragColor=base;return;}
+  float sd=sdf(p);
+  vec2 n=normalize(vec2(sdf(p+vec2(1.,0.))-sdf(p-vec2(1.,0.)),sdf(p+vec2(0.,1.))-sdf(p-vec2(0.,1.)))+1e-5);
+  vec2 c=uLens.xy,q=p-c;
+  float depth=-sd/uK;
+  float rim=1.-smoothstep(0.,30.,depth);float bend=rim*rim*19.*uK;
+  vec2 sr=c+q/(1.14*.996)-n*bend*.95, sg=c+q/1.14-n*bend, sb=c+q/(1.14*1.004)-n*bend*1.06;
+  vec3 col=vec3(tx(sr).r,tx(sg).g,tx(sb).b);
+  col+=(1.-col)*.145;
+  float over=1.-base.a;
+  float band=smoothstep(0.,2.5,depth)*(1.-smoothstep(7.,17.,depth));
+  float xn=clamp(q.x/uLens.z*.5+.5,0.,1.);
+  float hue=n.y<0.?mix(.63,.15,xn):mix(.42,.1,xn);
+  col=mix(col,hsv(vec3(hue,.65,.62)),band*(.12+.38*over)*mix(.25,1.,abs(n.y))*(1.-smoothstep(.55,1.,abs(xn*2.-1.))));
+  col+=vec3(exp(-pow((sd/uK+1.1)/1.6,2.))*.22);
+  float m=(1.-smoothstep(-.7,.7,sd))*uG;
+  vec4 o=vec4(mix(base.rgb,col,m),mix(base.a,1.,m));
+  float outer=(1.-smoothstep(0.,15.*uK,sd))*step(0.,sd)*uG;
+  if(outer>0.){
+    float ang=atan(n.y,n.x);
+    float al=outer*over*smoothstep(.45,.95,abs(n.x))*(.5+.35*sin(ang*3.));
+    o.rgb=o.rgb*(1.-al)+hsv(vec3(fract(ang*.159+.58),.9,.62))*al;o.a=max(o.a,al);
+  }
+  gl_FragColor=o;
+}`;
+
+const content = document.createElement('canvas'), cx = content.getContext('2d');
+let gl = null, U = {}, W = 0, H = 0, res = 2;
+function initGL(){
+  gl = glCanvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+  if(!gl) return false;
+  const shader = (type,src) => { const o = gl.createShader(type); gl.shaderSource(o,src); gl.compileShader(o); return o; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) return false;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  ['uSize','uLens','uG','uK'].forEach(n => U[n] = gl.getUniformLocation(prog,n));
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]
+    .forEach(([k,val]) => gl.texParameteri(gl.TEXTURE_2D,k,val));
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  return true;
+}
+
+// u = lens position in tab units, g = how "glassy" (pressed) it is
+const L = {u:0, vu:0, target:0, g:0};
+let slide = null, holdUntil = 0, lensRaf = 0, last = 0;
+const current = () => !$('#settingsOverlay').hidden ? 3 : !$('#micOverlay').hidden ? 1 : editing ? 2 : 0;
+const lerp = (a,b,t) => a+(b-a)*t;
+const step = () => (W-PAD*2-8)/tabs.length;
+const tabX = i => PAD+4+step()*(i+.5);
+
+function pill(x,y,w,h){
+  const r = h/2;
+  cx.beginPath(); cx.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2); cx.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5); cx.closePath();
+}
+function draw(){
+  const light = settings.theme==='light';
+  const k = (H-PAD*2)/135, g = L.g*L.g*(3-2*L.g), mid = H/2, barW = W-PAD*2, barH = H-PAD*2;
+  const stretch = Math.min(Math.abs(L.vu)*.045,.22)*g;
+  const restW = step(), restH = barH-8;
+  const lensW = lerp(restW,restW*1.3,g)*(1+stretch), lensH = lerp(restH,157*k,g)*(1-stretch*.25);
+  const lensX = Math.max(lensW/2+4,Math.min(tabX(L.u),W-lensW/2-4));
+
+  cx.setTransform(res,0,0,res,0,0); cx.clearRect(0,0,W,H);
+  pill(PAD,PAD,barW,barH);
+  cx.fillStyle = light ? '#ffffff' : g>.5 ? '#1f2024' : '#17181c'; cx.fill();
+  if(g<.55){
+    pill(lensX-restW/2,mid-restH/2,restW,restH);
+    cx.fillStyle = light ? `rgba(0,0,0,${.07*(1-g/.55)})` : `rgba(255,255,255,${.1*(1-g/.55)})`; cx.fill();
+  }
+  pill(PAD,PAD,barW,barH);
+  const edge = cx.createLinearGradient(0,PAD,0,PAD+barH), ink = light?'0,0,0':'255,255,255';
+  edge.addColorStop(0,`rgba(${ink},.3)`); edge.addColorStop(.5,`rgba(${ink},.14)`); edge.addColorStop(1,`rgba(${ink},.24)`);
+  cx.lineWidth = 1; cx.strokeStyle = edge; cx.stroke();
+
+  const sel = slide ? Math.round(L.target) : current();
+  tabs.forEach((b,i) => {
+    const x = tabX(i), red = b.id==='micBtn' && b.classList.contains('on');
+    const color = red ? (light?'#d63447':'#f0616d') : light?'#18181b':'#f4f4f5';
+    cx.save(); cx.translate(x-11,mid-18); cx.scale(22/24,22/24);
+    cx.strokeStyle = cx.fillStyle = color; cx.lineWidth = 2.1; cx.lineCap = cx.lineJoin = 'round';
+    if(i===sel && i!==3) cx.fill(ICONS[i]);
+    cx.stroke(ICONS[i]); cx.restore();
+    cx.fillStyle = color; cx.font = '700 11px system-ui,-apple-system,sans-serif'; cx.textAlign = 'center';
+    cx.fillText(b.textContent.trim(),x,mid+17);
+  });
+
+  gl.bindTexture(gl.TEXTURE_2D,gl.getParameter(gl.TEXTURE_BINDING_2D));
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,content);
+  gl.uniform2f(U.uSize,W,H); gl.uniform4f(U.uLens,lensX,mid,lensW/2,lensH/2);
+  gl.uniform1f(U.uG,L.g); gl.uniform1f(U.uK,k);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+// Spring motion; the loop stops itself once the lens has settled.
+function animate(now){
+  const dt = last ? Math.min(.034,(now-last)/1000) : .016; last = now;
+  const pressed = !!slide || now<holdUntil;
+  L.vu += ((pressed?330:230)*(L.target-L.u) - (pressed?27:23)*L.vu)*dt; L.u += L.vu*dt;
+  const goal = pressed?1:0;
+  L.g += (goal-L.g)*(1-Math.exp(-dt*(pressed?14:9)));
+  const settled = !pressed && L.g<.004 && Math.abs(L.vu)<.002 && Math.abs(L.target-L.u)<.002;
+  if(settled){ L.g = L.vu = 0; L.u = L.target; }
+  draw();
+  if(settled){ lensRaf = 0; last = 0; } else lensRaf = requestAnimationFrame(animate);
+}
+const wake = () => { if(gl && !lensRaf) lensRaf = requestAnimationFrame(animate); };
+
+function restLens(){
+  const i = current();
+  tabs.forEach((b,n) => b.classList.toggle('sel',n===i));
+  if(!slide) L.target = i;
+  if(!gl) return;
+  if(document.hidden || !W) return;
+  draw(); wake();
+}
+function sizeDock(){
+  W = dock.offsetWidth+PAD*2; H = dock.offsetHeight+PAD*2;
+  res = Math.min(3,Math.max(1.5,devicePixelRatio||1));
+  glCanvas.width = content.width = Math.round(W*res);
+  glCanvas.height = content.height = Math.round(H*res);
+  gl?.viewport(0,0,glCanvas.width,glCanvas.height);
+  restLens();
+}
+const xToU = x => Math.max(-.2,Math.min(tabs.length-.8,(x-dock.getBoundingClientRect().left-4)/step()-.5));
+dock.addEventListener('pointerdown',e => {
+  if(slide || e.button>0) return;
+  slide = {id:e.pointerId,x:e.clientX,moved:false,start:e.target.closest('button')};
+  L.target = xToU(e.clientX); wake();
+});
+addEventListener('pointermove',e => {
+  if(!slide || e.pointerId!==slide.id) return;
+  if(Math.abs(e.clientX-slide.x)>10) slide.moved = true;
+  L.target = xToU(e.clientX); wake();
+});
+function endSlide(e){
+  if(!slide || e.pointerId!==slide.id) return;
+  const {moved,start} = slide;
+  const i = Math.max(0,Math.min(tabs.length-1,Math.round(xToU(e.clientX))));
+  slide = null;
+  holdUntil = performance.now()+240;   // stay glassy long enough to see it glide
+  L.target = i;
+  // A plain tap fires its own click; only a drag needs one sent by hand.
+  if(e.type==='pointerup' && moved && (e.pointerType!=='mouse' || tabs[i]!==start)) tabs[i].click();
+  if(e.type==='pointercancel') L.target = current();
+  wake();
+}
+addEventListener('pointerup',endSlide); addEventListener('pointercancel',endSlide);
+
+if(initGL()) dock.classList.add('gl'); else gl = null;
+glCanvas.addEventListener('webglcontextlost',e => { e.preventDefault(); gl = null; dock.classList.remove('gl'); });
+glCanvas.addEventListener('webglcontextrestored',() => { if(initGL()){ dock.classList.add('gl'); sizeDock(); } else gl = null; });
+const watch = new MutationObserver(restLens);
+['#editBtn','#settingsOverlay','#micOverlay'].forEach(q => watch.observe($(q),{attributes:true,attributeFilter:['hidden','aria-pressed']}));
+watch.observe($('#micBtn'),{attributes:true,attributeFilter:['class']});
+watch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+addEventListener('resize',sizeDock);
+sizeDock();
+
+document.addEventListener('change',e => {
+  if(!e.target.matches('.switch input')) return;
+  e.target.classList.add('morph');
+  setTimeout(() => e.target.classList.remove('morph'),420);
+});
+
 /* ---------- Start ---------- */
 async function init(){
   if(!navigator.vibrate) $('#hapticNote').textContent = 'Not supported by this browser (including iPhone Safari)';
@@ -919,7 +1339,7 @@ async function init(){
   try{
     pads = (await getAll('pads')).sort((a,b) => a.order-b.order);
     (await getAll('sounds')).forEach(s => raw.set(s.id,s));
-    render();
+    animateGrid(); render();
     await Promise.all(pads.map(async p => {
       const b = await decode(raw.get(p.id).data).catch(() => null);
       if(b) buffers.set(p.id,b);
